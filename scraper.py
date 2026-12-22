@@ -6,6 +6,7 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
@@ -54,6 +55,13 @@ DATEN_DATEI = "hagelregister_daten.json"
 HISTORY_DATEI = "history.json"
 ZEITZONE = ZoneInfo("Europe/Zurich")
 FELDER = ("Bezeichnung", "Beschreibung", "Gesuchsteller", "Gültig bis", "Klassierung")
+# Die neue Hagelregister-Suche kennt getrennte Felder. Ein Zertifikat kann
+# über den Gesuchsteller oder über den Hersteller des Moduls gefunden werden
+# (z. B. Trina-Modul mit einem Händler als Gesuchsteller); beide Felder
+# werden gesucht und die Treffer vereinigt.
+SUCH_FELDER = ("applicant", "manufacturer")
+# Sicherung gegen eine endlose Pagination: 20 Seiten à 25 Zeilen pro Suche.
+MAX_SEITEN = 20
 SUCHBEGRIFFE = [
     "ja solar", 
     "jinko", 
@@ -112,6 +120,12 @@ def extrahiere_alle_daten(html):
                 )
                 for feld, zelle in zellen.items()
             }
+            # Die neue Quellseite trennt die Klassierungsteile nur noch mit
+            # einem Leerzeichen statt mit " | ". Ohne Normalisierung würde
+            # jeder bestehende Eintrag als geändert gemeldet.
+            daten["Klassierung"] = re.sub(
+                r"(HW \d) (Hagelwiderstand)", r"\1 | \2", daten["Klassierung"]
+            )
             if nr in ergebnisse and ergebnisse[nr] != daten:
                 fehler.append(f"VKF {nr}: widersprüchliche doppelte Zeilen")
                 continue
@@ -122,47 +136,76 @@ def extrahiere_alle_daten(html):
 
 
 async def hole_alle_daten(url=URL, suchbegriffe=None):
-    """Startet den Browser und klappert alle Suchbegriffe nacheinander ab."""
+    """Startet den Browser und klappert alle Suchbegriffe nacheinander ab.
+
+    Jeder Begriff wird in beiden Suchfeldern (Gesuchsteller und Hersteller)
+    gesucht; die Treffer werden vereinigt. Die Suche läuft serverseitig
+    über URL-Parameter, die Treffer kommen seitenweise à 25 Zeilen.
+    """
     suchbegriffe = SUCHBEGRIFFE if suchbegriffe is None else suchbegriffe
     print(f"🚀 Starte Browser für {len(suchbegriffe)} Suchbegriffe...")
     gesammelte_daten = {}
     fehler = []
-    
+
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
         try:
             page = await browser.new_page()
-            response = await page.goto(url, wait_until="domcontentloaded")
-            if response is None or not response.ok:
-                raise ScanError(f"Quellseite nicht verfügbar: HTTP {response.status if response else 'unbekannt'}")
-            suchfeld = page.get_by_placeholder("Hier Suchbegriff(e) eingeben")
-            await suchfeld.wait_for(state="visible")
-            datentabelle = page.locator('table:has(td[data-heading="VKF Nummer"])')
-            if await datentabelle.count() != 1:
-                raise ScanError("Die Quellseite enthält keine eindeutige Zertifikatstabelle.")
-            # Das Hagelregister verwendet TableFilter. Enter wendet den Filter
-            # synchron an; dadurch sind weder Tippverzögerung noch feste Sleeps nötig.
             for begriff in suchbegriffe:
                 print(f"\n🔍 Suche nach '{begriff}'...")
                 try:
-                    await suchfeld.fill(begriff)
-                    await suchfeld.press("Enter")
-                    html = await datentabelle.locator(
-                        'tr:visible:has(td[data-heading])'
-                    ).evaluate_all("rows => rows.map(row => row.outerHTML).join('')")
-                    neue_eintraege = extrahiere_alle_daten(html)
+                    neue_eintraege = {}
+                    for feld in SUCH_FELDER:
+                        seite = 1
+                        while True:
+                            # resistance=1 mit exact_or_higher nimmt alle
+                            # Hagelwiderstände; ohne Angabe filtert die
+                            # Seite stillschweigend auf HW 3 und höher.
+                            such_url = f"{url}?{urlencode({feld: begriff, 'mode': 'exact_or_higher', 'resistance': '1', 'page': seite})}"
+                            response = await page.goto(such_url, wait_until="domcontentloaded")
+                            if response is None or not response.ok:
+                                raise ScanError(f"Quellseite nicht verfügbar: HTTP {response.status if response else 'unbekannt'}")
+                            datentabelle = page.locator('table:has(td[data-heading="VKF Nummer"])')
+                            tabellen = await datentabelle.count()
+                            if tabellen == 0:
+                                # Null Treffer: Die Seite zeigt dann nur das
+                                # Suchformular, keine Tabelle. Fehlt auch
+                                # das Formular, ist die Seite defekt; eine
+                                # leere Folgeseite widerspricht dem
+                                # «Vorwärts»-Link der vorherigen Seite.
+                                if await page.locator('#ctrl_applicant').count() == 0:
+                                    raise ScanError("Die Quellseite enthält weder Zertifikatstabelle noch Suchformular.")
+                                if seite > 1:
+                                    raise ScanError(f"Folgeseite {seite} der Suche '{begriff}' ({feld}) ist leer.")
+                                break
+                            if tabellen != 1:
+                                raise ScanError("Die Quellseite enthält keine eindeutige Zertifikatstabelle.")
+                            html = await datentabelle.locator(
+                                'tr:visible:has(td[data-heading])'
+                            ).evaluate_all("rows => rows.map(row => row.outerHTML).join('')")
+                            for nr, daten in extrahiere_alle_daten(html).items():
+                                if nr in neue_eintraege and neue_eintraege[nr] != daten:
+                                    raise ExtractionError(f"VKF {nr}: widersprüchliche Suchergebnisse")
+                                neue_eintraege[nr] = daten
+                            # Der «Vorwärts»-Link zeigt die Folgeseite an;
+                            # auf der letzten Seite fehlt er.
+                            if await page.locator('a:text-is("Vorwärts")').count() == 0:
+                                break
+                            seite += 1
+                            if seite > MAX_SEITEN:
+                                raise ScanError(f"Suche '{begriff}' ({feld}) hat mehr als {MAX_SEITEN} Seiten.")
                     for nr, daten in neue_eintraege.items():
                         if nr in gesammelte_daten and gesammelte_daten[nr] != daten:
                             raise ExtractionError(f"VKF {nr}: widersprüchliche Suchergebnisse")
                     print(f"   => {len(neue_eintraege)} Einträge für '{begriff}' gefunden.")
                     gesammelte_daten.update(neue_eintraege)
-                except (PlaywrightError, ExtractionError) as e:
-                    fehler.append(begriff)
+                except (PlaywrightError, ScanError) as e:
+                    fehler.append(f"{begriff}: {e}")
                     print(f"❌ Suche nach '{begriff}' fehlgeschlagen: {e}", file=sys.stderr)
         finally:
             await browser.close()
     if fehler:
-        raise ScanError(f"Scan unvollständig: {', '.join(fehler)}. Vorhandene Daten bleiben erhalten.")
+        raise ScanError(f"Scan unvollständig: {'; '.join(fehler)}. Vorhandene Daten bleiben erhalten.")
     if not gesammelte_daten:
         raise ScanError("Keine Daten gefunden. Vorhandene Daten bleiben erhalten.")
     return gesammelte_daten

@@ -7,6 +7,7 @@ import unittest
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
 from playwright.async_api import async_playwright
@@ -133,35 +134,46 @@ class DashboardTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.page.locator("#inhalt tr").count(), 0)
 
 
-FILTER_SCRIPT = """
-<script>
-document.querySelector('input').addEventListener('keypress', event => {
-    if (event.key !== 'Enter') return;
-    event.preventDefault();
-    const term = event.target.value.toLowerCase();
-    for (const row of document.querySelectorAll('tbody tr')) {
-        row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
-    }
-});
-</script>
-"""
+FORMULAR = (
+    '<style>.hidden { display: none }</style>'
+    '<form><input id="ctrl_applicant"><input id="ctrl_manufacturer"></form>'
+)
+
+
+def suchseite(rows_html="", weiter=False):
+    """Bildet die neue Hagelregister-Suche nach: Formular immer, Tabelle
+    nur bei Treffern, «Vorwärts»-Link nur mit Folgeseite."""
+    tabelle = f"<table><tbody>{rows_html}</tbody></table>" if rows_html else ""
+    link = '<a href="?page=2">Vorwärts</a>' if weiter else ""
+    return FORMULAR + tabelle + link
 
 
 @unittest.skipUnless(BROWSER_TESTS, "RUN_BROWSER_TESTS=1 aktiviert Chromium-Prüfungen")
 class SearchBrowserTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
+        outer = self
+
         class Handler(BaseHTTPRequestHandler):
             def do_GET(handler):
-                handler.send_response(self.status)
+                params = parse_qs(urlparse(handler.path).query)
+                feld = "applicant" if "applicant" in params else "manufacturer"
+                key = (feld, params.get(feld, [""])[0], int(params.get("page", ["1"])[0]))
+                outer.anfragen.append(key)
+                handler.send_response(outer.status)
                 handler.send_header("Content-Type", "text/html; charset=utf-8")
                 handler.end_headers()
-                handler.wfile.write(self.html.encode("utf-8"))
+                body = outer.roh_html
+                if body is None:
+                    body = outer.seiten.get(key, suchseite())
+                handler.wfile.write(body.encode("utf-8"))
 
             def log_message(handler, *args):
                 pass
 
         self.status = 200
-        self.html = ""
+        self.seiten = {}
+        self.roh_html = None
+        self.anfragen = []
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
@@ -172,36 +184,77 @@ class SearchBrowserTests(unittest.IsolatedAsyncioTestCase):
         self.server.server_close()
         self.thread.join()
 
-    async def search(self, html, terms):
-        self.html = (
-            '<style>.hidden { display: none }</style>'
-            '<input placeholder="Hier Suchbegriff(e) eingeben">'
-            '<table><tbody>' + html + '</tbody></table>' + FILTER_SCRIPT
-        )
+    async def search(self, seiten, terms):
+        self.seiten = seiten
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             return await scraper.hole_alle_daten(url=self.url, suchbegriffe=terms)
 
-    async def test_real_browser_filters_each_term_and_accepts_no_match(self):
-        result = await self.search(row("1", "Alpha") + row("2", "Beta"), ["alpha", "no match", "beta"])
+    async def test_searches_applicant_and_manufacturer_and_accepts_no_match(self):
+        # Ein Zertifikat kann über den Gesuchsteller oder über den
+        # Hersteller gefunden werden; Begriffe ohne Treffer sind erlaubt.
+        seiten = {
+            ("applicant", "alpha", 1): suchseite(row("1", "Alpha")),
+            ("manufacturer", "beta", 1): suchseite(row("2", "Beta")),
+        }
+        result = await self.search(seiten, ["alpha", "no match", "beta"])
         self.assertEqual(result, {"1": record("Alpha"), "2": record("Beta")})
 
+    async def test_identical_hit_in_both_fields_is_deduplicated(self):
+        seiten = {
+            ("applicant", "alpha", 1): suchseite(row("1", "Alpha")),
+            ("manufacturer", "alpha", 1): suchseite(row("1", "Alpha")),
+        }
+        result = await self.search(seiten, ["alpha"])
+        self.assertEqual(result, {"1": record("Alpha")})
+
+    async def test_pagination_follows_forward_link(self):
+        seiten = {
+            ("applicant", "alpha", 1): suchseite(row("1", "Alpha"), weiter=True),
+            ("applicant", "alpha", 2): suchseite(row("2", "Beta")),
+        }
+        result = await self.search(seiten, ["alpha"])
+        self.assertEqual(result, {"1": record("Alpha"), "2": record("Beta")})
+        self.assertIn(("applicant", "alpha", 2), self.anfragen)
+
+    async def test_forward_link_with_empty_next_page_is_incomplete(self):
+        seiten = {("applicant", "alpha", 1): suchseite(row("1", "Alpha"), weiter=True)}
+        with self.assertRaisesRegex(scraper.ScanError, "unvollständig.*alpha"):
+            await self.search(seiten, ["alpha"])
+
+    async def test_page_without_table_and_form_is_incomplete(self):
+        self.roh_html = "<html><body>defekt</body></html>"
+        with self.assertRaisesRegex(scraper.ScanError, "unvollständig.*alpha"):
+            await self.search({}, ["alpha"])
+
     async def test_css_hidden_rows_are_excluded_by_browser_visibility(self):
-        result = await self.search(row("1", "Alpha") + row("2", "Alpha", 'class="hidden"'), ["alpha"])
+        seiten = {
+            ("applicant", "alpha", 1): suchseite(
+                row("1", "Alpha") + row("2", "Alpha", 'class="hidden"')
+            ),
+        }
+        result = await self.search(seiten, ["alpha"])
         self.assertEqual(set(result), {"1"})
 
     async def test_one_malformed_search_rejects_previously_successful_results(self):
+        seiten = {
+            ("applicant", "alpha", 1): suchseite(row("1", "Alpha")),
+            ("applicant", "beta", 1): suchseite(row("2", "Beta", missing="Beschreibung")),
+        }
         with self.assertRaisesRegex(scraper.ScanError, "unvollständig.*beta"):
-            await self.search(row("1", "Alpha") + row("2", "Beta", missing="Beschreibung"), ["alpha", "beta"])
+            await self.search(seiten, ["alpha", "beta"])
 
     async def test_missing_number_column_rejects_partial_result(self):
+        seiten = {
+            ("applicant", "alpha", 1): suchseite(row("1", "Alpha") + row("2", "Alpha", missing="VKF Nummer")),
+        }
         with self.assertRaisesRegex(scraper.ScanError, "unvollständig"):
-            await self.search(row("1", "Alpha") + row("2", "Alpha", missing="VKF Nummer"), ["alpha"])
+            await self.search(seiten, ["alpha"])
 
     async def test_all_empty_queries_fail(self):
         with self.assertRaisesRegex(scraper.ScanError, "Keine Daten"):
-            await self.search(row("1", "Alpha"), ["absent"])
+            await self.search({}, ["absent"])
 
     async def test_http_error_is_a_failed_scan(self):
         self.status = 503
         with self.assertRaisesRegex(scraper.ScanError, "HTTP 503"):
-            await self.search(row("1", "Alpha"), ["alpha"])
+            await self.search({}, ["alpha"])
