@@ -160,6 +160,20 @@
         "Gültig bis": "31.12.2031",
         "Klassierung": "Hagelwiderstand Funktionalität: HW 4 | Hagelwiderstand Aussehen: HW 4"
     },
+    "32551": {
+        "Bezeichnung": "JAM54S30-Serie, JAM54S31-Serie",
+        "Beschreibung": "Mono-kristallines Halbzellen-PV-Modul (Glas/Folie). Frontglas t = 2.8 mm aus gehärtetem Glas. Alu-Rahmen t = 30 mm.",
+        "Gesuchsteller": "Solarmarkt GmbH, Neumattstrasse 30, 5000 Aarau",
+        "Gültig bis": "31.12.2028",
+        "Klassierung": "Hagelwiderstand Funktionalität: HW 4 | Hagelwiderstand Aussehen: HW 4"
+    },
+    "33022": {
+        "Bezeichnung": "JAM54D40-xxx/MB; JAM54D40-xxx/GB",
+        "Beschreibung": "Glas-Glas PV-Modul. Oberes Glas gehärtet, t = 1,6 mm; unteres Glas gehärtet, t = 1,6 mm. Modul in Rahmen aus Aluminium gelagert, Rahmenhöhe = 30 mm. xxx bezeichnet die Leistung in Wp.",
+        "Gesuchsteller": "Solarmarkt GmbH, Neumattstrasse 30, 5000 Aarau",
+        "Gültig bis": "31.12.2029",
+        "Klassierung": "Hagelwiderstand Funktionalität: HW 3 | Hagelwiderstand Aussehen: HW 3"
+    },
     "33126": {
         "Bezeichnung": "JKM430N-54HL4R-BDV; JKM440N-54HL4R-BDV; JKM435N-54HL4R-BDV; JKM425N-54HL4R-BDV; JKM420N-54HL4R-BDV",
         "Beschreibung": "Doppelglasmodul (Glas-Glas PV-Modul). Frontglas gehärtet, Stärke = 1,6 mm. Rückseitenglas gehärtet, Stärke = 1,6 mm. Umlaufender Rahmen aus Aluminium, Höhe = 30 mm. Die Anerkennung bezieht sich auf den solaren Teil und den Rahmen.",
@@ -202,13 +216,6 @@
         "Gültig bis": "31.12.2029",
         "Klassierung": "Hagelwiderstand Funktionalität: HW 3 | Hagelwiderstand Aussehen: HW 3"
     },
-    "33117": {
-        "Bezeichnung": "Trina Vertex S+ TSM-xxxNEG9R.28; TSM-xxxNEG9RC.27",
-        "Beschreibung": "Doppelglasmodul (Glas-Glas PV-Modul). Frontglas gehärtet, Stärke = 1,6 mm. Rückseitenglas gehärtet, Stärke = 1,6 mm. Umlaufender Rahmen aus Aluminium, Höhe = 30 mm, Farbe schwarz eloxiert. Die Anerkennung bezieht sich auf den solaren Teil und den Rahmen.",
-        "Gesuchsteller": "Solarmarkt GmbH, Neumattstrasse 30, 5000 Aarau",
-        "Gültig bis": "31.12.2029",
-        "Klassierung": "Hagelwiderstand Funktionalität: HW 3 | Hagelwiderstand Aussehen: HW 3"
-    },
     "40080": {
         "Bezeichnung": "TSM-xxxNED9R.28; TSM-xxxNED9RC.27; TSM-xxxNED9R.25; TSM-xxxNED9R.20",
         "Beschreibung": "Glas-Glas Photovoltaikmodul. Frontglas vorgespannt/teilvorgespannt, Stärke = 2,5 mm. Rückseitenglas vorgespannt/teilvorgespannt, Stärke = 2,0 mm. Umlaufender Rahmen aus Aluminium, Höhe = 30 mm. Die Anerkennung gilt für alle erhältlichen Leistungsklassen. xxx steht für die verschiedenen Leistungsklassen des Moduls. Die Anerkennung bezieht sich auf den solaren Teil und den Rahmen.",
@@ -222,6 +229,20 @@
         "Gesuchsteller": "Trina Solar Germany GmbH, Werner-Eckert-Strasse 4, 81829 München",
         "Gültig bis": "31.12.2030",
         "Klassierung": "Hagelwiderstand Funktionalität: HW 4 | Hagelwiderstand Aussehen: HW 4"
+    },
+    "40945": {
+        "Bezeichnung": "TSM-xxxNEG9RP.28Z; TSM-xxxNEG9RP.25Z",
+        "Beschreibung": "Glas-Glas Photovoltaikmodul. Frontglas vorgespannt/teilvorgespannt, Stärke = 1,6 mm. Rückseitenglas vorgespannt/teilvorgespannt, Stärke = 1,6 mm. Umlaufender Rahmen aus Aluminium, Höhe = 30 mm. Die Anerkennung gilt für alle erhältlichen Leistungsklassen. xxx steht für die verschiedenen Leistungsklassen des Moduls. Die Anerkennung bezieht sich auf den solaren Teil, den Rahmen, und alle erhältlichen Leistungsklassen.",
+        "Gesuchsteller": "Trina Solar Germany GmbH, Werner-Eckert-Strasse 4, 81829 München",
+        "Gültig bis": "31.12.2031",
+        "Klassierung": "Hagelwiderstand Funktionalität: HW 3 | Hagelwiderstand Aussehen: HW 3"
+    },
+    "33117": {
+        "Bezeichnung": "Trina Vertex S+ TSM-xxxNEG9R.28; TSM-xxxNEG9RC.27",
+        "Beschreibung": "Doppelglasmodul (Glas-Glas PV-Modul). Frontglas gehärtet, Stärke = 1,6 mm. Rückseitenglas gehärtet, Stärke = 1,6 mm. Umlaufender Rahmen aus Aluminium, Höhe = 30 mm, Farbe schwarz eloxiert. Die Anerkennung bezieht sich auf den solaren Teil und den Rahmen.",
+        "Gesuchsteller": "Solarmarkt GmbH, Neumattstrasse 30, 5000 Aarau",
+        "Gültig bis": "31.12.2029",
+        "Klassierung": "Hagelwiderstand Funktionalität: HW 3 | Hagelwiderstand Aussehen: HW 3"
     },
     "33228": {
         "Bezeichnung": "AIKO-Axxx-MAH54Mb; AIKO-Axxx-MAH54Mw",
@@ -320,6 +341,27 @@
         "Gesuchsteller": "LONGI Solar Technology Co., Ltd., No.8369 Shangyuan Road, Xi'an Economic And Technological Development Zone, 710018 Shaanxi",
         "Gültig bis": "31.12.2031",
         "Klassierung": "Hagelwiderstand Funktionalität: HW 4"
+    },
+    "40946": {
+        "Bezeichnung": "LR7-72HVD-xxxM",
+        "Beschreibung": "Glas-Glas Photovoltaikmodul. Frontglas vorgespannt/teilvorgespannt, Stärke = 2,0 mm. Rückseitenglas vorgespannt/teilvorgespannt, Stärke = 2,0 mm. Umlaufender Rahmen aus Aluminium. xxx steht für die verschiedenen Leistungsklassen des Moduls. Die Anerkennung bezieht sich auf den solaren Teil und alle erhältlichen Leistungsklassen.",
+        "Gesuchsteller": "Longi Green Energy Technology Co., Ltd., Shangyuan Road 8369, 710018 Xi'an",
+        "Gültig bis": "31.12.2031",
+        "Klassierung": "Hagelwiderstand Funktionalität: HW 3"
+    },
+    "32811": {
+        "Bezeichnung": "LRz-wwXXX-YYYM",
+        "Beschreibung": "PV-Modul. Frontglas Einscheibensicherheitsglas (ESG), Stärke 3,2 mm. 'z' steht für den Zelltyp, 'ww' steht für die Anzahl der Zellen, 'XXX' steht für die Farbe des Rahmens und der Rückseitenfolie 'YYY' steht für die Leistung in Wp. Die Anerkennung bezieht sich nur auf den solaren Teil, nicht auf eine allfällige Randabdeckung und die Unterkonstruktion.",
+        "Gesuchsteller": "Solexis SA, Y-Parc, Rue Galilée 6, 1400 Yverdon-les-Bains",
+        "Gültig bis": "31.12.2028",
+        "Klassierung": "Hagelwiderstand Funktionalität: HW 3"
+    },
+    "33176": {
+        "Bezeichnung": "Hi-MO X6 Explorer LR5-54HTH-xxxM; Hi-MO X6 Explorer LR5-54HTB-xxxM; Hi-MO X6 Scientist LR5-54HTH-xxxM; Hi-MO X6 Scientist LR5-54HTB-xxxM",
+        "Beschreibung": "Glas-Folien Halbzellen PV-Modul. Frontglas gehärtet t = 3,2 mm. Modul in Rahmen aus Aluminium gelagert, Rahmenhöhe = 30 mm. xxx bezeichnet die Leistung in Wp.",
+        "Gesuchsteller": "Solarmarkt GmbH, Neumattstrasse 30, 5000 Aarau",
+        "Gültig bis": "31.12.2029",
+        "Klassierung": "Hagelwiderstand Funktionalität: HW 4 | Hagelwiderstand Aussehen: HW 4"
     },
     "32634": {
         "Bezeichnung": "SOLID Solrif",

@@ -1,5 +1,41 @@
 [
     {
+        "datum": "22.12.2026 11:40",
+        "scan_at": "2026-12-22T11:40:12.565912+01:00",
+        "funde": [
+            {
+                "nr": "32551",
+                "bezeichnung": "JAM54S30-Serie, JAM54S31-Serie",
+                "typ": "NEU"
+            },
+            {
+                "nr": "33022",
+                "bezeichnung": "JAM54D40-xxx/MB; JAM54D40-xxx/GB",
+                "typ": "NEU"
+            },
+            {
+                "nr": "40945",
+                "bezeichnung": "TSM-xxxNEG9RP.28Z; TSM-xxxNEG9RP.25Z",
+                "typ": "NEU"
+            },
+            {
+                "nr": "40946",
+                "bezeichnung": "LR7-72HVD-xxxM",
+                "typ": "NEU"
+            },
+            {
+                "nr": "32811",
+                "bezeichnung": "LRz-wwXXX-YYYM",
+                "typ": "NEU"
+            },
+            {
+                "nr": "33176",
+                "bezeichnung": "Hi-MO X6 Explorer LR5-54HTH-xxxM; Hi-MO X6 Explorer LR5-54HTB-xxxM; Hi-MO X6 Scientist LR5-54HTH-xxxM; Hi-MO X6 Scientist LR5-54HTB-xxxM",
+                "typ": "NEU"
+            }
+        ]
+    },
+    {
         "datum": "13.12.2026 23:41",
         "scan_at": "2026-12-13T23:41:22.366734+01:00",
         "funde": []
@@ -148,11 +184,6 @@
     {
         "datum": "14.11.2026 14:59",
         "scan_at": "2026-11-14T14:59:00.740301+01:00",
-        "funde": []
-    },
-    {
-        "datum": "13.11.2026 16:10",
-        "scan_at": "2026-11-13T16:10:36.905518+01:00",
         "funde": []
     }
 ]
