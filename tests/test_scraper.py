@@ -60,6 +60,29 @@ class ExtractionTests(unittest.TestCase):
         highlighted = row(title='<span class="keyword">JA Solar</span> Modul')
         self.assertEqual(scraper.extrahiere_alle_daten(plain), scraper.extrahiere_alle_daten(highlighted))
 
+    def test_klassierung_without_separator_is_normalized(self):
+        # Die neue Quellseite trennt die Klassierungsteile nur mit einem
+        # Leerzeichen; der Bestand nutzt " | ".
+        html = row().replace(
+            "HW 4",
+            "Hagelwiderstand Funktionalität: HW 3 Hagelwiderstand Aussehen: HW 3",
+        )
+        expected = record()
+        expected["Klassierung"] = (
+            "Hagelwiderstand Funktionalität: HW 3 | Hagelwiderstand Aussehen: HW 3"
+        )
+        self.assertEqual(scraper.extrahiere_alle_daten(html), {"42": expected})
+
+    def test_klassierung_with_separator_stays_unchanged(self):
+        html = row().replace(
+            "HW 4",
+            "Hagelwiderstand Funktionalität: HW 3 | Hagelwiderstand Aussehen: HW 3",
+        )
+        self.assertEqual(
+            scraper.extrahiere_alle_daten(html)["42"]["Klassierung"],
+            "Hagelwiderstand Funktionalität: HW 3 | Hagelwiderstand Aussehen: HW 3",
+        )
+
     def test_conflicting_duplicate_is_an_error(self):
         with self.assertRaisesRegex(scraper.ExtractionError, "widersprüchliche"):
             scraper.extrahiere_alle_daten(row() + row(title="Anderes Modul"))

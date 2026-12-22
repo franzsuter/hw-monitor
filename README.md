@@ -25,10 +25,14 @@ Einzelne Suchbegriffe dürfen keine Treffer haben. Entfernte Einträge werden
 nur nach einem vollständigen Scan protokolliert. Die JSON-Dateien werden
 einzeln atomar ersetzt; die beiden Dateien bilden keine gemeinsame Transaktion.
 
-Der Scraper nutzt den synchronen Enter-Filter der Hagelregister-Tabelle statt
-fester Wartezeiten. Die Extraktion berücksichtigt die vom Browser tatsächlich
-sichtbaren Zeilen. Änderungen am Filter der Quellseite können eine Anpassung
-erfordern. Die TLS-Zertifikatsprüfung bleibt aktiviert.
+Der Scraper sucht jeden Begriff serverseitig über URL-Parameter in beiden
+Feldern der Hagelregister-Suche (Gesuchsteller und Hersteller) und vereinigt
+die Treffer, weil ein Zertifikat über den Hersteller gefunden werden kann,
+auch wenn ein Händler Gesuchsteller ist. Die Treffer kommen seitenweise à
+25 Zeilen; der «Vorwärts»-Link führt zur Folgeseite. Die Extraktion
+berücksichtigt die vom Browser tatsächlich sichtbaren Zeilen. Änderungen an
+der Suche der Quellseite können eine Anpassung erfordern. Die
+TLS-Zertifikatsprüfung bleibt aktiviert.
 
 Erfolgreiche Scans speichern zusätzlich `scan_at` als ISO-Zeitpunkt mit
 Zeitzonenoffset. Neue Zeitangaben werden für `Europe/Zurich` angezeigt;
